@@ -188,7 +188,9 @@ const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').r
 const byDate = (a, b) => b.date.localeCompare(a.date);
 
 /* ================= GitHub: every save is one commit, made on top of the newest version ================= */
+let root = '';   // folder of the site inside the repository, '' when it is at the top
 async function gh(path, opt = {}) {
+  if (path.startsWith('/contents/')) path = '/contents/' + root.split('/').map(encodeURIComponent).join('/') + path.slice(10);
   let r;
   try { r = await fetch(`${API}/repos/${cred.repo}${path}`, { cache: 'no-store', ...opt, headers: { Authorization: 'Bearer ' + cred.token, Accept: opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } }); }
   catch { throw new Error('Could not reach GitHub. Check your connection and try again.'); }
@@ -209,14 +211,14 @@ async function commit(message, change, files = [], drop = [], tick = () => {}) {
   const tree = [];
   for (const f of files) {
     if (!f.sha) { f.sha = (await post('/git/blobs', { content: await b64(f.blob), encoding: 'base64' })).sha; if (files.length > 12) await wait(850); }  // GitHub allows about 80 uploads a minute
-    tree.push({ path: f.path, mode: '100644', type: 'blob', sha: f.sha }); tick();
+    tree.push({ path: root + f.path, mode: '100644', type: 'blob', sha: f.sha }); tick();
   }
   for (let go = 0; ; go++) {
     const head = (await gh(`/git/ref/heads/${cred.branch}`)).object.sha;
     const base = (await gh(`/git/commits/${head}`)).tree.sha;
     const next = change(await pull(head)).sort(byDate);
     const have = drop.length ? new Set((await gh(`/git/trees/${base}?recursive=1`)).tree.map(t => t.path)) : new Set();
-    const entries = [...tree, { path: FILE, mode: '100644', type: 'blob', content: 'window.COLLABS = ' + JSON.stringify(next, null, 1) + ';\n' }, ...drop.filter(p => have.has(p)).map(path => ({ path, mode: '100644', type: 'blob', sha: null }))];
+    const entries = [...tree, { path: root + FILE, mode: '100644', type: 'blob', content: 'window.COLLABS = ' + JSON.stringify(next, null, 1) + ';\n' }, ...drop.filter(p => have.has(root + p)).map(p => ({ path: root + p, mode: '100644', type: 'blob', sha: null }))];
     const t = await post('/git/trees', { base_tree: base, tree: entries });
     const c = await post('/git/commits', { message, tree: t.sha, parents: [head] });
     try { await post(`/git/refs/heads/${cred.branch}`, { sha: c.sha }, 'PATCH'); }
@@ -479,7 +481,7 @@ const fillAll = () => { edits = {}; pageForm(); lookList(); logoList(); };
 const store = { get() { try { return JSON.parse(localStorage.getItem('studio') || 'null'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('studio', JSON.stringify(v)) : localStorage.removeItem('studio'); } catch {} } };
 async function connect(c) {
   cred = c;
-  try { const r = await gh(''); if (r.permissions && !r.permissions.push) throw new Error('That token can read the repository but not change it.'); cred.branch = r.default_branch; data = (await pull()).sort(byDate); brands = await gh(`/contents/${BF}?ref=${cred.branch}`, { raw: true }).then(parseB, () => brands); site = await gh(`/contents/${SF}?ref=${cred.branch}`, { raw: true }).then(parseB, () => site); }
+  try { const r = await gh(''); if (r.permissions && !r.permissions.push) throw new Error('That token can read the repository but not change it.'); cred.branch = r.default_branch; const at = (await gh(`/git/trees/${cred.branch}?recursive=1`)).tree.map(t => t.path).filter(p => p === FILE || p.endsWith('/' + FILE)).map(p => p.slice(0, -FILE.length)); if (!at.length) throw new Error('That repository does not have the site files in it. Upload them first, or check the repository name.'); const here = decodeURIComponent(location.pathname).replace(/[^/]*$/, ''); root = at.filter(p => p && here.endsWith('/' + p)).sort((a, b) => b.length - a.length)[0] ?? at.sort((a, b) => a.length - b.length)[0]; data = (await pull()).sort(byDate); brands = await gh(`/contents/${BF}?ref=${cred.branch}`, { raw: true }).then(parseB, () => brands); site = await gh(`/contents/${SF}?ref=${cred.branch}`, { raw: true }).then(parseB, () => site); }
   catch (e) { cred = null; throw e; }
   status(); refresh(); fillAll();
 }
