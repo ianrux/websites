@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Jay's studio</title>
+<meta name="claude:search" content="A phone-friendly dashboard for a beauty creator's site: collabs, about me, big photo, signature looks and brand logos.">
+<style>
+@font-face{font-family:Bagel;src:url(fonts/bagel.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Instrument;src:url(fonts/instrument.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Gabarito;src:url(fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{color-scheme:light;--pink:#eec9cd;--blush:#f8eae9;--red:#8e1f3b;--berry:#2e0a16}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--blush);color:var(--berry);font:400 17px/1.5 Gabarito,system-ui,sans-serif}
+h1,h2{font-weight:500;letter-spacing:-.02em;line-height:1.05;margin:0}h1{font-size:30px}h2{font-size:28px}
+p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--pink);padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header{background:var(--red);color:#fff;padding-block:16px}header h1{margin-right:auto;font:400 30px/1 Bagel,sans-serif}header a{color:#fff;min-height:44px;display:grid;place-items:center}
+main{max-width:860px;margin:auto;padding:20px 16px 110px}
+.btn{min-height:48px;padding:0 20px;border-radius:99px;border:2px solid var(--berry);background:#fff;font-weight:650}
+.btn.fill{background:var(--berry);color:#fff}.btn:hover{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{opacity:.45;pointer-events:none}
+.note{background:#fff;border-radius:16px;padding:16px 18px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.note p{flex:1 1 260px}
+input,select{width:100%;height:50px;border:2px solid var(--berry);border-radius:12px;background:#fff;padding:0 14px;font-size:16px}
+input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--red);flex:none}
+.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:10px;margin-bottom:8px}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:0;border-radius:14px;padding:10px 14px 10px 10px;margin-top:8px}
+.item:hover{background:#fff6f8}
+.th{width:56px;height:56px;border-radius:10px;background:var(--pink);overflow:hidden;display:grid;place-items:center;font-size:12px;line-height:1.1;text-align:center}
+.th img{width:100%;height:100%;object-fit:cover}
+.item b{display:block}.item span{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item small{font-size:14px;text-align:right}
+dialog{border:0;padding:0;border-radius:22px;width:min(640px,96vw);max-height:94dvh;color:inherit;background:#fff;overflow:auto}
+dialog::backdrop{background:rgba(40,0,15,.7)}
+form,.pad{padding:24px clamp(16px,4vw,30px);display:grid;gap:16px}
+label{display:grid;gap:5px;font-weight:600}label small{font-weight:400;font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.check{display:flex;gap:12px;align-items:center;font-weight:400}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.ph div{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--blush);display:grid;place-items:center;font-size:13px;padding:0;text-align:center;overflow-wrap:anywhere}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .k{position:absolute;inset:auto 0 0;display:flex}.ph .k button{flex:1;min-height:44px;border:0;background:rgba(58,5,24,.86);color:#fff;font-size:14px;border-right:1px solid #fff4}
+.ph .cv{position:absolute;top:6px;left:6px;background:var(--red);color:#fff;border-radius:99px;padding:1px 10px;font-size:13px}
+.drop{display:grid;place-items:center;text-align:center;border:2px dashed var(--berry);border-radius:14px;padding:20px;cursor:pointer;position:relative}.drop input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 18px}legend{font-weight:600;padding:0 0 4px}.foot{display:flex;flex-wrap:wrap;gap:10px}.foot .del{margin-left:auto;border:0;background:none;color:var(--red);text-decoration:underline}
+.err{color:var(--red);font-weight:600}
+progress{width:100%;height:16px;accent-color:var(--red)}
+ol{margin:0;padding-left:22px}ol li{margin:6px 0}
+.lr{display:grid;grid-template-columns:28px 96px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid #efd0d5;padding:6px 0}.lr img{max-width:96px;max-height:36px}.lr .btn{position:relative;display:grid;place-items:center;font-size:15px;min-height:44px}.lr .btn input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.un{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--berry);color:#fff;padding:14px 22px;border-radius:20px;font-weight:600;box-shadow:0 0 0 3px #fff;z-index:9}
+@media(max-width:520px){.two,.find{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:56px minmax(0,1fr)}.item small{grid-column:2;text-align:left}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;background:#fff;border-bottom:1px solid var(--pink);padding:0 max(4vw,10px);position:sticky;top:0;z-index:5}.tabs button{flex:none;border:0;background:none;min-height:54px;padding:0 14px;font-weight:600;border-bottom:3px solid transparent}.tabs button[aria-selected=true]{color:var(--red);border-color:var(--red)}.tabs button:hover{color:var(--red)}.tabs :focus-visible{outline-offset:-4px}
+textarea{width:100%;border:2px solid var(--berry);border-radius:12px;background:#fff;padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;min-height:128px;resize:vertical;color:inherit}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}.sec{background:#fff;border-radius:16px;padding:clamp(16px,3vw,26px);display:grid;gap:18px;margin-bottom:18px}.sec h2{font-size:24px;font-weight:700}
+.left{font-weight:400;font-size:14px;text-align:right}.pvs{display:flex;gap:16px;align-items:flex-end}.pvs figure{margin:0;display:grid;gap:8px}.pvs figure:first-child{flex:1}.pvs figcaption{font-size:15px}
+@font-face{font-family:Jost;src:url(fonts/jost.woff2);font-weight:100 900;font-display:swap}.pv{position:relative;overflow:hidden;background:#2e0a16;color:#fbe8e4;font-family:Jost;font-weight:400;border-radius:10px;container-type:inline-size}.pv img{position:absolute;right:0;top:0;object-fit:cover}.pv b{position:absolute;font:400 1em/.95 Bagel;letter-spacing:-.022em;white-space:nowrap}.pv i{font-style:normal}.pv b{color:#ffc2bb}
+.pv.pc{aspect-ratio:1440/784}.pc img{width:66%;height:100%;-webkit-mask:linear-gradient(90deg,transparent,#000 40%),linear-gradient(#000 66%,#0004 90%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 40%),linear-gradient(#000 66%,#0004 90%,transparent);mask-composite:intersect}.pc b{position:static!important;display:block;font-size:7.7cqw!important;line-height:.94!important;margin:0 0 2cqw -.3cqw}.pc div{position:absolute;left:3.2cqw;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:31cqw;font-size:1.3cqw;line-height:1.55}#vRole{font-weight:600;font-size:1.5cqw}.pc .l:empty{display:none!important}.pc .l{display:block;color:#ffc2bb;font-size:1.9cqw;line-height:1.14;margin:.8cqw 0 .7cqw;text-wrap:balance}
+.pv.mb{width:clamp(104px,25vw,190px);aspect-ratio:390/742}.mb img{width:100%;height:80%;-webkit-mask:linear-gradient(#000 66%,transparent 99%);mask:linear-gradient(#000 66%,transparent 99%)}.mb b{left:3.6cqw;top:62%;font-size:19.4cqw;line-height:.94}
+input[type=range]{padding:0;border:0;height:44px;accent-color:var(--red);background:none}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.slot{position:relative;aspect-ratio:4/5;border:2px dashed var(--berry);border-radius:12px;overflow:hidden;display:grid;place-items:center;text-align:center;font-size:15px;font-weight:600;cursor:pointer}.slot.has{border-style:solid;border-color:var(--pink)}.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.slot span{position:relative;z-index:1}.slot.has span{align-self:end;justify-self:stretch;background:rgba(46,10,22,.86);color:#fff;padding:5px;font-size:14px}.slot input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer;z-index:2}.slot:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.cols{display:grid;gap:8px}.cols div{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center}.cols input[type=color]{padding:4px;cursor:pointer}.cols button,.mv button{min-width:44px;min-height:44px;border:0;background:none;color:var(--red);text-decoration:underline}
+.lk{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;margin-top:8px}.lk .item{margin:0;grid-template-columns:56px minmax(0,1fr)}.mv{display:flex}.mv button{font-size:22px;text-decoration:none;background:#fff;border-radius:12px;margin-left:6px}.mv button:disabled{opacity:.3}
+.st{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:a}.st li{counter-increment:a;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px}.st li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700}.st li>*{grid-column:2}.st li>:first-child{grid-row:1}.st a{color:var(--red);font-weight:700}
+.sec .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:520px){.sec .two{grid-template-columns:1fr}.slots{grid-template-columns:1fr 1fr}.pvs{gap:10px}.acts .btn{flex:1}}
+input,select,textarea{font-weight:400}
+.locked .tabs,.locked main>section{display:none}.locked .note{max-width:460px;margin:8vh auto;padding:28px;font-size:18px}
+</style>
+</head>
+<body class="locked">
+<header><h1>Jay's studio</h1><a href="./" target="_blank" rel="noopener">See the site</a></header>
+<nav style="display:contents" aria-label="Studio"><div class="tabs" id="tabs" role="tablist" aria-label="What to edit"><button role="tab" id="t-collabs" aria-controls="p-collabs" aria-selected="true">Collabs</button><button role="tab" id="t-page" aria-controls="p-page" aria-selected="false" tabindex="-1">About me</button><button role="tab" id="t-looks" aria-controls="p-looks" aria-selected="false" tabindex="-1">Signature looks</button><button role="tab" id="t-logos" aria-controls="p-logos" aria-selected="false" tabindex="-1">Brand logos</button></div></nav>
+<main>
+  <div class="note"><p id="status"></p><button class="btn" id="undo" hidden>Undo last change</button><button class="btn" id="conn"></button></div>
+  <section id="p-collabs" role="tabpanel" aria-labelledby="t-collabs">
+  <div class="acts"><button class="btn fill" id="add">Add a collab</button><button class="btn" id="bulkBtn">Match photos</button></div>
+  <div class="find"><input id="q" type="search" aria-label="Search" placeholder="Search brand or product"><select id="need" aria-label="Show"><option value="">Show everything</option><option value="photo">Missing a photo</option><option value="link">Missing a post link</option></select></div>
+  <p id="n" role="status"></p>
+  <div id="list"></div>
+  </section>
+  <section id="p-page" role="tabpanel" aria-labelledby="t-page" hidden><form class="page" id="pg" novalidate style="padding:0;display:block">
+    <div class="sec"><h2>Preview</h2><div class="pvs"><figure><div class="pv pc" aria-hidden="true"><img alt=""><div><b>Jay The<br>Artistry</b><span id="vRole"></span><span class="l" id="vLine"></span><span id="vStory"></span></div></div><figcaption>Computer</figcaption></figure><figure><div class="pv mb" aria-hidden="true"><img alt=""><b>Jay The<br>Artistry</b></div><figcaption>Phone</figcaption></figure></div></div>
+    <div class="sec"><h2>About me</h2>
+      <label>Small line at the top<input id="sRole" maxlength="50" autocomplete="off"></label>
+      <label>Big line<small>Leave this empty to hide it.</small><input id="sLine" maxlength="60" autocomplete="off"><span class="left" data-for="sLine"></span></label>
+      <label>My story<small>Two or three sentences read best.</small><textarea id="sStory" maxlength="330"></textarea><span class="left" data-for="sStory"></span></label></div>
+    <div class="sec"><h2>Big photo</h2>
+      <label class="drop"><span id="bpT">Choose a new photo</span><small>A close-up works best, with your face toward the left and hair or background on the right.</small><input id="bp" type="file" accept="image/*"></label>
+      <label>Move it up or down on a computer<input type="range" id="fy" min="0" max="100"></label>
+      <label>Move it left or right on a phone<input type="range" id="fx" min="0" max="100"></label>
+      <label>What the photo shows<small>Read aloud to people who can't see it.</small><input id="sAlt" maxlength="140" autocomplete="off"></label></div>
+    <div class="sec"><h2>My numbers</h2><p>These show on the Stats page. Leave one empty to hide it.</p><div class="two">
+      <label>Instagram followers<input id="nIg" maxlength="9" autocomplete="off" placeholder="Such as 2150 or 12.4K"></label>
+      <label>Instagram engagement<input id="nEn" maxlength="9" autocomplete="off" placeholder="Such as 7.3%"></label>
+      <label>TikTok followers<input id="nTt" maxlength="9" autocomplete="off"></label>
+      <label>TikTok likes<input id="nLk" maxlength="9" autocomplete="off"></label>
+      <label>YouTube subscribers<input id="nYt" maxlength="9" autocomplete="off"></label></div>
+      <label>Counted on<small>Changes to today by itself when you change a number.</small><input id="nDt" type="date"></label></div>
+    <div class="sec"><h2>Get in touch</h2>
+      <label>Line above the email<input id="sContact" maxlength="90" autocomplete="off"></label>
+      <label>Email<input id="sEmail" type="email" autocomplete="off"></label></div>
+    <p class="err" id="pgErr" role="alert" hidden></p>
+    <div class="foot"><button class="btn fill" id="pgGo">Publish</button><button class="btn" type="button" id="pgX">Put it back how it was</button></div>
+  </form></section>
+  <section id="p-looks" role="tabpanel" aria-labelledby="t-looks" hidden>
+    <div class="acts"><button class="btn fill" id="lkAdd">Add a look</button></div><p>The first one shows first on the site.</p><div id="lkList"></div><p class="err" id="lkErr" role="alert" hidden></p>
+  </section>
+  <section id="p-logos" role="tabpanel" aria-labelledby="t-logos" hidden><div class="sec">
+  <h2 id="lgT">Brand logos</h2>
+  <p>Tick the brands to show near the top of the site. A brand with no logo shows its name instead. PNG files with a clear background look best.</p>
+  <label class="drop">Add many logos at once<small>Name each file after its brand, such as morphe.png.</small><input id="lgMany" type="file" accept="image/*" multiple></label>
+  <div id="lgOut" style="display:grid;gap:4px"></div>
+  <p class="err" id="lgErr" role="alert" hidden></p>
+  <div class="foot"><button class="btn fill" id="lgGo">Publish logos</button></div>
+</div></section>
+</main>
+
+<dialog id="le" aria-labelledby="leT"><form id="lf" novalidate>
+  <h2 id="leT"></h2>
+  <label>Name of the look<input id="lName" maxlength="40" autocomplete="off"></label>
+  <label>What it is<small>One sentence, such as "Shimmery lilac lid with a long black wing."</small><input id="lText" maxlength="140" autocomplete="off"></label>
+  <div><b>Photos</b><p style="font-size:15px">Only the full look is needed. Close-ups are optional.</p><div class="slots" id="slots" style="margin-top:8px"></div></div>
+  <label>Brands used<small>Put a comma between them.</small><input id="lBrands" autocomplete="off"></label>
+  <div class="cols"><b>Shades</b><div id="cols" class="cols" style="display:grid;grid-template-columns:minmax(0,1fr)"></div><button class="btn" type="button" id="colAdd">Add a shade</button></div>
+  <p class="err" id="leErr" role="alert" hidden></p>
+  <div class="foot"><button class="btn fill" id="leGo">Publish</button><button class="btn" type="button" data-x>Cancel</button><button class="btn del" type="button" id="leDel">Delete look</button></div>
+</form></dialog>
+
+<dialog id="ed" aria-labelledby="edT"><form id="f" novalidate>
+  <h2 id="edT"></h2>
+  <label>Brand<input id="fBrand" list="brands" autocomplete="off"></label>
+  <label>Product or event<input id="fProduct" autocomplete="off"></label>
+  <div class="two"><label>Type<input id="fType" list="types" autocomplete="off"></label><label>Date<input id="fDate" type="date"></label></div>
+  <fieldset id="kinds"><legend>What kind of product is it?</legend></fieldset>
+  <label>Your words<small>Optional. One short line from your caption. It shows in quotes beside the photos.</small><textarea id="fQuote" rows="2" maxlength="160"></textarea></label>
+  <label>Link to the post<small>Optional. Paste it from Instagram, TikTok or YouTube.</small><input id="fLink" type="url" inputmode="url" autocomplete="off" placeholder="https://"></label>
+  <div class="ph" id="ph"></div>
+  <label class="drop">Add photos<small>As many as you like. They are resized for you.</small><input id="files" type="file" accept="image/*" multiple></label>
+  <label class="drop"><span id="clipT">Add a hover clip</span><small>Optional. About 3 seconds, MP4, under 4 MB. It plays without sound when someone hovers over the card.</small><input id="clip" type="file" accept="video/mp4"></label>
+  <button class="btn" type="button" id="clipX" hidden>Remove clip</button>
+  <p class="err" id="fErr" role="alert" hidden></p>
+  <div class="foot"><button class="btn fill" id="save">Publish</button><button class="btn" type="button" data-x>Cancel</button><button class="btn del" type="button" id="del">Delete collab</button></div>
+</form></dialog>
+<datalist id="brands"></datalist><datalist id="types"></datalist>
+
+<dialog id="cn" aria-labelledby="cnT"><form id="cf" autocomplete="off">
+  <h2 id="cnT">Connect to your site</h2>
+  <p>You do this once on each phone or computer.</p>
+  <ol class="st"><li><span><a id="mk" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Jay+site+studio&amp;description=Lets+the+studio+page+update+the+site&amp;expires_in=365&amp;contents=write">Open GitHub's key page</a>. Most of it is filled in for you.</span></li><li><span>Under Repository access, choose <b>Only select repositories</b> and pick your site.</span></li><li><span>Press <b>Generate token</b>, copy it, and paste it below.</span></li></ol>
+  <label>GitHub repository<input id="repo" placeholder="username/repository" autocapitalize="off" spellcheck="false"></label>
+  <label>Token<small>It stays on this device and is only sent to GitHub.</small><input id="token" type="password" autocomplete="off"></label>
+  <label class="check"><input id="keep" type="checkbox" checked>Stay connected on this device</label>
+  <p class="err" id="cErr" role="alert" hidden></p>
+  <div class="foot"><button class="btn fill" id="cGo">Connect</button><button class="btn" type="button" data-x>Cancel</button></div>
+</form></dialog>
+
+<dialog id="bk" aria-labelledby="bkT"><div class="pad">
+  <h2 id="bkT">Match photos to collabs</h2>
+  <p id="bkP">Choose all your collab photos at once. Any file whose name is already in the list, such as 00tirtir20260905.png, goes to the right collab by itself. You can place the rest by hand.</p>
+  <label class="drop" id="bkDrop">Choose photos<input id="bkFiles" type="file" accept="image/*" multiple></label>
+  <div id="bkOut" style="display:grid;gap:12px"></div><progress id="bkBar" hidden></progress>
+  <p class="err" id="bkErr" role="alert" hidden></p>
+  <div class="foot"><button class="btn fill" id="bkGo" disabled>Publish photos</button><button class="btn" id="bkX">Close</button></div>
+</div></dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+// On the live site, ask for a fresh copy of the list each minute so new collabs show right away.
+document.write('<script src="data/collabs.js' + (window.top === window && location.protocol !== 'file:' ? '?' + Math.floor(Date.now() / 6e4) : '') + '"><\/script>');
+</script>
+<script>document.write('<script src="data/site.js' + (window.top === window && location.protocol !== 'file:' ? '?' + Math.floor(Date.now() / 6e4) : '') + '"><\/script>');</script>
+<script src="data/brands.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FILE = 'data/collabs.js', API = 'https://api.github.com';
+let data = (window.COLLABS || []).slice(), cred = null, busy = false;
+const local = {};                       // path -> object URL, for photos the live site has not served yet
+const missing = new Set();              // collab ids whose cover would not load
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let tt; const toast = (m, ms = 4500) => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, ms); };
+const nice = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'collab';
+const byDate = (a, b) => b.date.localeCompare(a.date);
+
+/* ================= GitHub: every save is one commit, made on top of the newest version ================= */
+async function gh(path, opt = {}) {
+  let r;
+  try { r = await fetch(`${API}/repos/${cred.repo}${path}`, { cache: 'no-store', ...opt, headers: { Authorization: 'Bearer ' + cred.token, Accept: opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } }); }
+  catch { throw new Error('Could not reach GitHub. Check your connection and try again.'); }
+  if (!r.ok) {
+    const e = new Error({ 401: 'GitHub did not accept that token. It may have expired.', 403: 'The token cannot change this repository, or GitHub is asking you to slow down. Wait a minute, then check the token has Contents: Read and write.', 404: 'GitHub cannot find that repository, or the token has no access to it.' }[r.status] || `GitHub returned an error (${r.status}). Nothing was changed.`);
+    e.status = r.status; throw e;
+  }
+  return opt.raw ? r.text() : r.json();
+}
+const post = (p, b, method = 'POST') => gh(p, { method, body: JSON.stringify(b) });
+const parse = t => JSON.parse(t.slice(t.indexOf('['), t.lastIndexOf(']') + 1));
+const pull = async ref => parse(await gh(`/contents/${FILE}?ref=${ref || cred.branch}`, { raw: true }));
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+
+// change(list) returns the new list. files: [{path, blob}]. drop: image paths to remove.
+async function commit(message, change, files = [], drop = [], tick = () => {}) {
+  if (!cred) { files.forEach(f => local[f.path] = URL.createObjectURL(f.blob)); data = change(data.map(c => ({ ...c }))).sort(byDate); return; }
+  const tree = [];
+  for (const f of files) {
+    if (!f.sha) { f.sha = (await post('/git/blobs', { content: await b64(f.blob), encoding: 'base64' })).sha; if (files.length > 12) await wait(850); }  // GitHub allows about 80 uploads a minute
+    tree.push({ path: f.path, mode: '100644', type: 'blob', sha: f.sha }); tick();
+  }
+  for (let go = 0; ; go++) {
+    const head = (await gh(`/git/ref/heads/${cred.branch}`)).object.sha;
+    const base = (await gh(`/git/commits/${head}`)).tree.sha;
+    const next = change(await pull(head)).sort(byDate);
+    const have = drop.length ? new Set((await gh(`/git/trees/${base}?recursive=1`)).tree.map(t => t.path)) : new Set();
+    const entries = [...tree, { path: FILE, mode: '100644', type: 'blob', content: 'window.COLLABS = ' + JSON.stringify(next, null, 1) + ';\n' }, ...drop.filter(p => have.has(p)).map(path => ({ path, mode: '100644', type: 'blob', sha: null }))];
+    const t = await post('/git/trees', { base_tree: base, tree: entries });
+    const c = await post('/git/commits', { message, tree: t.sha, parents: [head] });
+    try { await post(`/git/refs/heads/${cred.branch}`, { sha: c.sha }, 'PATCH'); }
+    catch (e) { if (e.status === 422 && go < 3) { await wait(600); continue; } throw e; }   // someone else saved first: redo on top of theirs
+    files.forEach(f => local[f.path] = URL.createObjectURL(f.blob)); data = next; return;
+  }
+}
+
+/* ================= photos: shrink to 1400px JPEG, which also strips location data ================= */
+function shrink(file, max = 1400) {
+  return new Promise((ok, no) => {
+    const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(new Error('Could not read ' + file.name)), 'image/jpeg', .82);
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); no(new Error(`${file.name} is not a photo this browser can open. Try saving it as a JPEG.`)); };
+    im.src = u;
+  });
+}
+const newPath = id => `images/${id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.jpg`;
+const src = p => local[p] || p;
+
+/* ================= list ================= */
+function status() {
+  document.body.classList.toggle('locked', !cred);
+  $('status').textContent = cred ? `Connected to ${cred.repo}. Changes go live about a minute after you publish.` : 'This page is locked. It opens with the site key.';
+  $('conn').textContent = cred ? 'Disconnect' : 'Connect';
+}
+function list() {
+  const t = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), q = t($('q').value), need = $('need').value;
+  const out = data.filter(c => t(c.brand + c.product).includes(q) && (need !== 'link' || !c.link) && (need !== 'photo' || !c.photos?.length || missing.has(c.id)));
+  $('n').textContent = `${out.length} of ${data.length} collabs`;
+  $('list').innerHTML = out.map(c => `<button class="item" data-id="${esc(c.id)}"><div class="th">${c.photos?.[0] && !missing.has(c.id) ? `<img src="${esc(src(c.photos[0]))}" alt="" loading="lazy">` : 'No photo'}</div><div><b>${esc(c.brand)}</b><span>${esc(c.product)}</span></div><small>${esc(c.type)}<br>${nice(c.date)}</small></button>`).join('');
+  const fill = (id, k) => $(id).innerHTML = [...new Set(data.map(c => c[k]))].sort().map(v => `<option value="${esc(v)}">`).join('');
+  fill('brands', 'brand'); fill('types', 'type');
+}
+function probe() {
+  missing.clear(); let left = 0;
+  data.forEach(c => { if (!c.photos?.[0]) return missing.add(c.id); left++; const im = new Image(); const end = () => { if (!--left) list(); }; im.onload = end; im.onerror = () => { missing.add(c.id); end(); }; im.src = src(c.photos[0]); });
+}
+const refresh = () => { list(); probe(); $('undo').hidden = !cred; $('undo').textContent = 'Undo last change'; };
+$('q').oninput = $('need').onchange = list;
+$('list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) edit(data.find(c => c.id === b.dataset.id)); };
+
+/* ================= add and edit ================= */
+const KINDS = ['Skincare', 'Sunscreen', 'Base', 'Eyes', 'Cheeks', 'Lips', 'Scent and body', 'Hair', 'Nails', 'Brushes'];
+let cur = null, pics = [], gone = [], clip = null;
+const clipUI = () => { $('clipT').textContent = clip ? (clip.blob ? 'Clip ready: ' + clip.name : 'This collab has a clip. Choose another to replace it.') : 'Add a hover clip'; $('clipX').hidden = !clip; };
+$('clip').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('fErr').hidden = true; if (f.type !== 'video/mp4') return fail('fErr', 'The clip needs to be an MP4 file.'); if (f.size > 4e6) return fail('fErr', `That clip is ${(f.size / 1e6).toFixed(1)} MB. Trim or export it to under 4 MB.`); if (clip?.path) gone.push(clip.path); clip = { blob: f, name: f.name }; clipUI(); };
+$('clipX').onclick = () => { if (clip?.path) gone.push(clip.path); clip = null; clipUI(); };
+function edit(c) {
+  cur = c || null; gone = []; pics = (c?.photos || []).map(path => ({ path }));
+  clip = c?.clip ? { path: c.clip } : null; clipUI();
+  $('edT').textContent = c ? 'Edit collab' : 'Add a collab'; $('del').hidden = !c; $('del').textContent = 'Delete collab'; $('fErr').hidden = true;
+  const d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+  $('fBrand').value = c?.brand || ''; $('fProduct').value = c?.product || ''; $('fType').value = c?.type || 'PR'; $('fDate').value = c?.date || today; $('fLink').value = c?.link || ''; $('fQuote').value = c?.quote || '';
+  $('kinds').querySelectorAll('label').forEach(l => l.remove()); $('kinds').insertAdjacentHTML('beforeend', KINDS.map(k => `<label class="check" style="min-height:44px"><input type="checkbox" value="${k}"${c?.kinds?.includes(k) ? ' checked' : ''}>${k}</label>`).join(''));
+  photos(); $('ed').showModal();
+}
+function photos() {
+  $('ph').innerHTML = pics.map((p, i) => `<div>Not uploaded yet<img src="${esc(p.url || src(p.path))}" alt="Photo ${i + 1}">${i ? '' : '<span class="cv">Cover</span>'}<span class="k">${i ? `<button type="button" data-c="${i}">Cover</button>` : ''}<button type="button" data-r="${i}">Remove</button></span></div>`).join('');
+}
+document.addEventListener('error', e => { if (e.target.tagName === 'IMG' && !e.target.closest('.pv')) e.target.remove(); }, true);
+$('ph').onclick = e => {
+  const { c, r } = e.target.dataset;
+  if (c) pics.unshift(...pics.splice(+c, 1));
+  if (r) { const [p] = pics.splice(+r, 1); if (p.path) gone.push(p.path); }
+  photos();
+};
+$('files').onchange = async e => {
+  const fs = [...e.target.files]; e.target.value = ''; $('fErr').hidden = true;
+  for (const f of fs) try { const blob = await shrink(f); pics.push({ blob, url: URL.createObjectURL(blob) }); photos(); } catch (x) { fail('fErr', x); }
+};
+const fail = (id, e) => { $(id).textContent = e.message || e; $(id).hidden = false; };
+async function work(btn, label, fn, err) {
+  if (busy) return; busy = true; const was = btn.textContent; btn.disabled = true; btn.textContent = label; $(err).hidden = true;
+  try { await fn(); } catch (e) { fail(err, e); } finally { busy = false; btn.disabled = false; btn.textContent = was; }
+}
+const done = m => { $('ed').close(); refresh(); toast(cred ? m + '. Live in about a minute.' : m + ' in practice mode only.'); };
+$('f').onsubmit = e => {
+  e.preventDefault();
+  const v = { brand: $('fBrand').value.trim(), product: $('fProduct').value.trim(), type: $('fType').value.trim(), date: $('fDate').value, link: $('fLink').value.trim(), quote: $('fQuote').value.trim().replace(/^["\u201c]+|["\u201d]+$/g, '').replace(/\s+/g, ' ') };
+  const lack = !v.brand ? 'a brand' : !v.product ? 'a product or event' : !v.type ? 'a type' : !v.date ? 'a date' : '';
+  if (lack) return fail('fErr', `Add ${lack} before publishing.`);
+  if (v.link && !/^https:\/\//.test(v.link)) return fail('fErr', 'The post link needs to start with https://');
+  // Reuse an existing spelling so "FWEE" and "fwee" stay one brand in the filters.
+  for (const k of ['brand', 'type']) v[k] = data.find(c => c !== cur && c[k].toLowerCase() === v[k].toLowerCase())?.[k] || v[k];
+  work($('save'), 'Publishing…', async () => {
+    let id = cur?.id; if (!id) { const b = slug(`${v.brand}-${v.date}`); id = b; for (let n = 2; data.some(c => c.id === id); n++) id = `${b}-${n}`; }
+    pics.forEach(p => p.path ||= newPath(id)); if (clip) clip.path ||= newPath(id).replace('.jpg', '.mp4');
+    const item = { id, ...v, kinds: [...$('kinds').querySelectorAll(':checked')].map(x => x.value), photos: pics.map(p => p.path), clip: clip?.path }, isNew = !cur;
+    await commit(`${isNew ? 'Add' : 'Update'} ${v.brand}`, l => isNew ? [item, ...l] : l.map(c => c.id === id ? { ...c, ...item } : c), [...pics, ...(clip ? [clip] : [])].filter(p => p.blob), gone.filter(p => p.startsWith('images/')));
+    done(isNew ? 'Published' : 'Updated');
+  }, 'fErr');
+};
+$('del').onclick = () => {
+  if ($('del').textContent === 'Delete collab') return $('del').textContent = 'Tap again to delete';
+  work($('del'), 'Deleting…', async () => { const c = cur; await commit(`Remove ${c.brand}`, l => l.filter(x => x.id !== c.id), [], [...(c.photos || []), c.clip].filter(p => p?.startsWith('images/'))); done('Deleted'); }, 'fErr');
+};
+$('add').onclick = () => edit();
+document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('cancel', e => { if (busy) e.preventDefault(); }));
+
+/* ================= match a big batch of photos by file name ================= */
+let jobs = [], loose = [];
+const stem = p => p.split('/').pop().replace(/\.[a-z0-9]+$/i, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+$('bulkBtn').onclick = () => { jobs = []; loose = []; $('bkOut').innerHTML = ''; $('bkErr').hidden = $('bkBar').hidden = true; $('bkDrop').hidden = false; $('bkGo').disabled = true; $('bk').showModal(); };
+$('bkX').onclick = () => { if (!busy) $('bk').close(); };
+$('bkFiles').onchange = e => {
+  const want = {}; data.forEach(c => (c.photos || []).forEach(p => { if (!p.startsWith('images/')) want[stem(p)] = { id: c.id, old: p }; }));
+  jobs = []; loose = []; for (const file of e.target.files) { const m = want[stem(file.name)]; m ? jobs.push({ file, ...m }) : loose.push({ file, id: '' }); }
+  e.target.value = '';
+  const opts = data.map(c => `<option value="${esc(c.id)}">${esc(c.brand)}, ${nice(c.date)}: ${esc(c.product.slice(0, 50))}</option>`).join('');
+  $('bkOut').innerHTML = `<p><b>${jobs.length} matched by name</b> across ${new Set(jobs.map(j => j.id)).size} collabs.${loose.length ? ` ${loose.length} did not match. Pick a collab for each, or leave it to skip.` : ''}</p>` + loose.map((l, i) => `<div class="un"><div class="th"><img src="${URL.createObjectURL(l.file)}" alt="" loading="lazy"></div><label>${esc(l.file.name)}<select data-l="${i}"><option value="">Skip this photo</option>${opts}</select></label></div>`).join('');
+  $('bkGo').disabled = !jobs.length && !loose.length;
+};
+$('bkOut').onchange = e => { if (e.target.dataset.l) loose[e.target.dataset.l].id = e.target.value; };
+$('bkGo').onclick = () => work($('bkGo'), 'Publishing…', async () => {
+  const todo = [...jobs, ...loose.filter(l => l.id)].filter(j => !j.done); if (!todo.length) throw new Error('Pick a collab for at least one photo.');
+  const bar = $('bkBar'); bar.hidden = false; bar.max = todo.length; bar.value = 0; $('bkDrop').hidden = true; let bad = [];
+  for (let i = 0; i < todo.length; i += 30) {                         // 30 photos per commit, so a dropped connection loses little
+    const part = [];
+    for (const j of todo.slice(i, i + 30)) try { j.blob ||= await shrink(j.file); j.path ||= newPath(j.id); part.push(j); } catch (x) { bad.push(j.file.name); bar.value++; }
+    if (part.length) await commit(`Add ${part.length} photos`, l => l.map(c => {
+      const mine = part.filter(j => j.id === c.id); if (!mine.length) return c;
+      const ps = (c.photos || []).map(p => mine.find(j => j.old === p)?.path || p);
+      return { ...c, photos: [...ps, ...mine.filter(j => !ps.includes(j.path)).map(j => j.path)] };
+    }), part, [], () => bar.value++);
+    part.forEach(j => j.done = true);
+  }
+  refresh(); toast(cred ? 'Photos published. Live in about a minute.' : 'Photos added in practice mode only.');
+  if (bad.length) throw new Error(`These could not be opened: ${bad.join(', ')}`);
+  $('bk').close();
+}, 'bkErr');
+
+/* ================= brand logos ================= */
+const BF = 'data/brands.js', parseB = t => JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+let brands = window.BRANDS || {}, edits = {};
+const flat = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+function logoPng(file) {
+  return new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(file); im.onerror = () => no(new Error(`${file.name} could not be opened.`));
+    im.onload = () => { const w = im.naturalWidth || 600, h = im.naturalHeight || 300, k = Math.min(1, 1400 / w, 1000 / h), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;   // cut the empty or white edge off, so logos line up in size
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const i = (y * c.width + x) * 4; if (d[i + 3] > 40 && Math.min(d[i], d[i + 1], d[i + 2]) < 225) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } }
+      if (x1 > x0 && y1 > y0) { const cutout = g.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1); c.width = cutout.width; c.height = cutout.height; g.putImageData(cutout, 0, 0); }
+      c.toBlob(b => b ? ok(b) : no(new Error(`${file.name} could not be read.`)), 'image/png'); }; im.src = u; });
+}
+function logoList() {
+  const n = data.reduce((m, c) => (m[c.brand] = (m[c.brand] || 0) + 1, m), {}), on = b => edits[b]?.front ?? !!brands[b]?.front;
+  $('lgOut').innerHTML = Object.keys(n).sort((a, b) => !!brands[b]?.front - !!brands[a]?.front || n[b] - n[a] || a.localeCompare(b)).map(b => { const l = edits[b]?.url || (brands[b]?.logo && src(brands[b].logo)); return `<div class="lr"><input type="checkbox" data-b="${esc(b)}" aria-label="Show ${esc(b)}"${on(b) ? ' checked' : ''}><span>${l ? `<img src="${esc(l)}" alt="">` : 'No logo'}</span><span>${esc(b)}</span><label class="btn">${l ? 'Replace' : 'Add'}<input type="file" accept="image/*" data-b="${esc(b)}" aria-label="Logo for ${esc(b)}"></label></div>`; }).join('');
+}
+async function addLogo(b, f) { const blob = await logoPng(f); edits[b] = { front: true, ...edits[b], blob, url: URL.createObjectURL(blob) }; }
+$('lgOut').onchange = async e => { const b = e.target.dataset.b; if (e.target.type === 'checkbox') return void (edits[b] = { ...edits[b], front: e.target.checked }); try { await addLogo(b, e.target.files[0]); logoList(); } catch (x) { fail('lgErr', x); } };
+$('lgMany').onchange = async e => {
+  const names = [...new Set(data.map(c => c.brand))], no = []; $('lgErr').hidden = true;
+  for (const f of [...e.target.files]) { const s = flat(f.name.replace(/\.[a-z0-9]+$/i, '')).replace('logo', ''), b = names.filter(n => s && (flat(n) === s || (s.length > 2 && flat(n).startsWith(s)) || (flat(n).length > 2 && s.startsWith(flat(n))))).sort((a, z) => z.length - a.length)[0]; try { if (b) await addLogo(b, f); else no.push(f.name); } catch { no.push(f.name); } }
+  e.target.value = ''; logoList(); if (no.length) fail('lgErr', `No matching brand for: ${no.join(', ')}. Add these one at a time below.`);
+};
+$('lgGo').onclick = () => work($('lgGo'), 'Publishing…', async () => {
+  if (!Object.keys(edits).length) throw new Error('Nothing has changed yet.');
+  const next = cred ? await gh(`/contents/${BF}?ref=${cred.branch}`, { raw: true }).then(parseB, e => { if (e.status === 404) return {}; throw e; }) : structuredClone(brands), files = [];
+  for (const [b, x] of Object.entries(edits)) { const v = next[b] = { ...next[b] }; if ('front' in x) v.front = x.front; if (x.blob) { v.logo = `images/brands/${slug(b)}-${Date.now().toString(36)}.png`; files.push({ path: v.logo, blob: x.blob }); } }
+  files.push({ path: BF, blob: new Blob(['window.BRANDS = ' + JSON.stringify(next, null, 1) + ';\n']) });
+  await commit('Update brand logos', l => l, files); brands = next; edits = {}; refresh(); logoList(); toast(cred ? 'Logos published. Live in about a minute.' : 'Logos added in practice mode only.');
+}, 'lgErr');
+
+/* ================= about me, big photo, contact and looks: all in data/site.js ================= */
+const SF = 'data/site.js'; let site = structuredClone(window.SITE || {}), shot = null;
+const SIDE = [['eyes', 'Eyes'], ['lips', 'Lips'], ['skin', 'Skin']];
+async function saveSite(message, change, files = [], drop = []) {   // starts from the newest saved version, so two devices don't undo each other
+  const now = cred ? await gh(`/contents/${SF}?ref=${cred.branch}`, { raw: true }).then(parseB, e => { if (e.status === 404) return structuredClone(site); throw e; }) : structuredClone(site), next = change(now);
+  await commit(message, l => l, [...files, { path: SF, blob: new Blob(['window.SITE = ' + JSON.stringify(next, null, 1) + ';\n']) }], drop.filter(p => p?.startsWith('images/')));
+  site = next; refresh();
+}
+const live = m => toast(cred ? m + '. Live in about a minute.' : m + ' in practice mode only.');
+const BOX = { sRole: 'role', sLine: 'line', sStory: 'story', sAlt: 'photoAlt', sContact: 'contact', sEmail: 'email', nIg: 'instagram', nEn: 'engagement', nTt: 'tiktok', nLk: 'tiktokLikes', nYt: 'youtube', nDt: 'counted' };
+const now = () => JSON.stringify([...Object.keys(BOX), 'fx', 'fy'].map(k => $(k).value)); let clean = '';
+const dirty = () => !!shot || now() !== clean;
+function preview() {
+  $('vRole').textContent = $('sRole').value; $('vLine').textContent = $('sLine').value; $('vStory').textContent = $('sStory').value;
+  const u = shot?.url || src(site.photo || 'images/glance.jpg'), [pc, mb] = document.querySelectorAll('.pv img');
+  for (const i of [pc, mb]) if (i.getAttribute('src') !== u) i.src = u;
+  pc.style.objectPosition = `50% ${$('fy').value}%`; mb.style.objectPosition = `${$('fx').value}% 30%`;
+  document.querySelectorAll('[data-for]').forEach(e => { const i = $(e.dataset.for); e.textContent = `${i.maxLength - i.value.length} letters left`; });
+}
+function pageForm() { for (const [k, v] of Object.entries(BOX)) $(k).value = site[v] || ''; $('fx').value = site.focus?.phone ?? 22; $('fy').value = site.focus?.computer ?? 70; shot = null; $('bpT').textContent = 'Choose a new photo'; $('pgErr').hidden = true; clean = now(); preview(); }
+$('pg').oninput = e => { if (['nIg', 'nEn', 'nTt', 'nLk', 'nYt'].includes(e?.target?.id)) $('nDt').value = new Date().toLocaleDateString('en-CA'); preview(); };
+$('pgX').onclick = () => pageForm();
+$('bp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('pgErr').hidden = true; try { const blob = await shrink(f, 2200); shot = { blob, url: URL.createObjectURL(blob) }; $('bpT').textContent = 'New photo ready. Choose another?'; $('fx').value = 50; $('fy').value = 40; preview(); $('fy').focus(); } catch (x) { fail('pgErr', x); } };
+$('pg').onsubmit = e => {
+  e.preventDefault(); const v = Object.fromEntries(Object.entries(BOX).map(([k, n]) => [n, $(k).value.trim()])); for (const k of ['instagram', 'tiktok', 'youtube', 'tiktokLikes']) v[k] = v[k].replace(/[,\s]/g, '').toUpperCase(); if ([v.instagram, v.tiktok, v.youtube, v.tiktokLikes].some(n => n && !/^\d+(\.\d+)?[KM]?$/.test(n))) return fail('pgErr', 'Check your numbers. They should look like 2150 or 12.4K'); if (v.engagement) { v.engagement = v.engagement.replace(/\s|%/g, '') + '%'; if (!/^\d{1,2}(\.\d+)?%$/.test(v.engagement)) return fail('pgErr', 'Check your engagement. It should look like 7.3%'); }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return fail('pgErr', 'Check the email. It should look like name@example.com');
+  if (!dirty()) return fail('pgErr', 'Nothing has changed yet.');
+  if (shot && v.photoAlt === site.photoAlt) return fail('pgErr', 'This is a new photo, so change "What the photo shows" to match it.');
+  work($('pgGo'), 'Publishing…', async () => {
+    const old = site.photo, files = shot ? [{ path: `images/top-${Date.now().toString(36)}.jpg`, blob: shot.blob }] : [];
+    await saveSite('Update about me', s => ({ ...s, ...v, focus: { phone: +$('fx').value, computer: +$('fy').value }, ...(files[0] && { photo: files[0].path }) }), files, files[0] ? [old] : []);
+    pageForm(); live('Published');
+  }, 'pgErr');
+};
+addEventListener('beforeunload', e => { if (dirty() || Object.keys(edits).length) e.preventDefault(); });
+
+function lookList() {
+  const L = site.looks || [];
+  $('lkList').innerHTML = L.map((l, i) => `<div class="lk"><button class="item" data-e="${i}"><div class="th">${l.photos?.full ? `<img src="${esc(src(l.photos.full))}" alt="">` : 'No photo'}</div><div><b>${esc(l.name)}</b><span>${esc(l.text)}</span></div></button><div class="mv"><button data-u="${i}" aria-label="Move ${esc(l.name)} earlier"${i ? '' : ' disabled'}>↑</button><button data-d="${i}" aria-label="Move ${esc(l.name)} later"${i < L.length - 1 ? '' : ' disabled'}>↓</button></div></div>`).join('') || '<p>No looks yet, so the section is hidden on the site.</p>';
+}
+$('lkList').onclick = e => {
+  const b = e.target.closest('button'); if (!b || busy) return; if (b.dataset.e) return lookEdit(site.looks[b.dataset.e]);
+  const i = +(b.dataset.u ?? b.dataset.d), a = site.looks[i], z = site.looks[b.dataset.u ? i - 1 : i + 1];
+  work(b, '…', async () => { await saveSite('Reorder looks', s => { const L = [...s.looks], x = L.findIndex(l => l.id === a.id), y = L.findIndex(l => l.id === z.id); if (x < 0 || y < 0) return s; [L[x], L[y]] = [L[y], L[x]]; return { ...s, looks: L }; }); live('Moved'); }, 'lkErr').then(lookList);
+};
+let lk = null, lp = {}, sh = [];
+function slots() { $('slots').innerHTML = [['full', 'Full look'], ...SIDE].map(([k, n]) => { const u = lp[k]?.url || (lp[k]?.path && src(lp[k].path)); return `<label class="slot${u ? ' has' : ''}">${u ? `<img src="${esc(u)}" alt="">` : ''}<span>${u ? 'Change ' : 'Add '}${n.toLowerCase()}</span><input type="file" accept="image/*" data-s="${k}" aria-label="${n} photo"></label>`; }).join(''); }
+function cols() { $('cols').innerHTML = sh.map((x, i) => `<div><input type="color" value="${esc(x.color)}" data-c="${i}" aria-label="Color ${i + 1}"><input value="${esc(x.name)}" data-n="${i}" maxlength="24" placeholder="Name, such as Rose" aria-label="Name of color ${i + 1}" autocomplete="off"><button type="button" data-r="${i}">Remove</button></div>`).join(''); $('colAdd').hidden = sh.length > 3; }
+function lookEdit(l) {
+  lk = l || null; lp = Object.fromEntries(Object.entries(l?.photos || {}).map(([k, path]) => [k, { path }])); sh = (l?.shades || []).map(x => ({ ...x }));
+  $('leT').textContent = l ? 'Edit look' : 'Add a look'; $('lName').value = l?.name || ''; $('lText').value = l?.text || ''; $('lBrands').value = (l?.brands || []).join(', '); $('leDel').hidden = !l; $('leDel').textContent = 'Delete look'; $('leErr').hidden = true; slots(); cols(); $('le').showModal();
+}
+$('lkAdd').onclick = () => lookEdit();
+$('slots').onchange = async e => { const k = e.target.dataset.s, f = e.target.files[0]; if (!f) return; $('leErr').hidden = true; try { const blob = await shrink(f); lp[k] = { blob, url: URL.createObjectURL(blob) }; slots(); } catch (x) { fail('leErr', x); } };
+$('cols').oninput = e => { const { c, n } = e.target.dataset; if (c) sh[c].color = e.target.value; if (n) sh[n].name = e.target.value; };
+$('cols').onclick = e => { const i = e.target.dataset.r; if (i) { sh.splice(i, 1); cols(); } };
+$('colAdd').onclick = () => { sh.push({ name: '', color: '#c2515a' }); cols(); $('cols').lastElementChild.querySelector('[data-n]').focus(); };
+$('lf').onsubmit = e => {
+  e.preventDefault(); const name = $('lName').value.trim(); if (!name) return fail('leErr', 'Give the look a name.'); if (!lp.full) return fail('leErr', 'Add a photo of the full look.');
+  if (sh.some(x => !x.name.trim())) return fail('leErr', 'Name each shade, or remove it.');
+  work($('leGo'), 'Publishing…', async () => {
+    let id = lk?.id; if (!id) { const b = slug(name); id = b; for (let n = 2; (site.looks || []).some(l => l.id === id); n++) id = `${b}-${n}`; }
+    const files = [], photos = {}, t = Date.now().toString(36); for (const [k, p] of Object.entries(lp)) { if (p.blob) { p.path ||= `images/looks/${id}-${k}-${t}.jpg`; files.push(p); } photos[k] = p.path; }
+    const item = { id, name, text: $('lText').value.trim(), brands: $('lBrands').value.split(',').map(b => b.trim()).filter(Boolean), photos, shades: sh.map(x => ({ name: x.name.trim(), color: x.color })) }, drop = Object.entries(lk?.photos || {}).filter(([k, p]) => photos[k] !== p).map(x => x[1]);
+    await saveSite(`${lk ? 'Update' : 'Add'} look: ${name}`, s => { const L = s.looks || []; return { ...s, looks: L.some(l => l.id === id) ? L.map(l => l.id === id ? item : l) : [...L, item] }; }, files, drop);
+    $('le').close(); lookList(); live(lk ? 'Updated' : 'Published');
+  }, 'leErr');
+};
+$('leDel').onclick = () => { if ($('leDel').textContent === 'Delete look') return $('leDel').textContent = 'Tap again to delete'; work($('leDel'), 'Deleting…', async () => { const l = lk; await saveSite(`Remove look: ${l.name}`, s => ({ ...s, looks: s.looks.filter(x => x.id !== l.id) }), [], Object.values(l.photos || {})); $('le').close(); lookList(); live('Deleted'); }, 'leErr'); };
+
+/* ================= undo: puts the site back to the version before the last save ================= */
+let last = null;
+$('undo').onclick = async () => {
+  const b = $('undo'); if (busy) return;
+  if (!last) { busy = true; try { const sha = (await gh(`/git/ref/heads/${cred.branch}`)).object.sha, c = await gh(`/git/commits/${sha}`); if (!c.parents?.length) { toast('There is nothing to undo'); return; } last = { sha, parent: c.parents[0].sha, message: (c.message || 'last change').split('\n')[0] }; b.textContent = `Tap again to undo "${last.message}"`; setTimeout(() => { if (!busy) { last = null; b.textContent = 'Undo last change'; } }, 8000); } catch (e) { toast(e.message, 8000); } finally { busy = false; } return; }
+  busy = true; const L = last; last = null; b.disabled = true; b.textContent = 'Undoing…';
+  try {
+    const tree = (await gh(`/git/commits/${L.parent}`)).tree.sha, c = await post('/git/commits', { message: 'Undo: ' + L.message, tree, parents: [L.sha] });
+    await post(`/git/refs/heads/${cred.branch}`, { sha: c.sha }, 'PATCH'); await connect(cred); toast('Undone. Live in about a minute.');
+  } catch (e) { toast(e.message, 8000); refresh(); } finally { busy = false; b.disabled = false; }
+};
+
+/* ================= tabs ================= */
+const TABS = ['collabs', 'page', 'looks', 'logos'];
+function tab(n, focus) { TABS.forEach(t => { const on = t === n; $('t-' + t).setAttribute('aria-selected', on); $('t-' + t).tabIndex = on ? 0 : -1; $('p-' + t).hidden = !on; }); if (focus) $('t-' + n).focus(); $('t-' + n).scrollIntoView({ block: 'nearest', inline: 'nearest' }); scrollTo(0, 0); }
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) tab(b.id.slice(2)); };
+$('tabs').onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); tab(TABS[(TABS.findIndex(t => !$('p-' + t).hidden) + d + TABS.length) % TABS.length], true); } };
+const fillAll = () => { edits = {}; pageForm(); lookList(); logoList(); };
+
+/* ================= connect ================= */
+const store = { get() { try { return JSON.parse(localStorage.getItem('studio') || 'null'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('studio', JSON.stringify(v)) : localStorage.removeItem('studio'); } catch {} } };
+async function connect(c) {
+  cred = c;
+  try { const r = await gh(''); if (r.permissions && !r.permissions.push) throw new Error('That token can read the repository but not change it.'); cred.branch = r.default_branch; data = (await pull()).sort(byDate); brands = await gh(`/contents/${BF}?ref=${cred.branch}`, { raw: true }).then(parseB, () => brands); site = await gh(`/contents/${SF}?ref=${cred.branch}`, { raw: true }).then(parseB, () => site); }
+  catch (e) { cred = null; throw e; }
+  status(); refresh(); fillAll();
+}
+$('conn').onclick = () => {
+  if (cred) { cred = null; store.set(null); data = (window.COLLABS || []).slice(); status(); refresh(); fillAll(); return toast('Disconnected'); }
+  const m = location.hostname.match(/^(.+)\.github\.io$/), seg = location.pathname.split('/')[1];
+  if (m && !$('repo').value) $('repo').value = `${m[1]}/${seg && !seg.includes('.') ? seg : location.hostname}`;
+  $('cErr').hidden = true; $('cn').showModal();
+};
+$('cf').onsubmit = e => {
+  e.preventDefault();
+  const repo = $('repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, ''), token = $('token').value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return fail('cErr', 'Fill in both boxes. The repository looks like username/repository.');
+  work($('cGo'), 'Connecting…', async () => { await connect({ repo, token }); store.set($('keep').checked ? { repo, token } : null); $('token').value = ''; $('cn').close(); toast('Connected'); }, 'cErr');
+};
+status(); refresh(); fillAll();
+const saved = store.get(); if (saved) connect(saved).catch(e => toast(e.message, 8000));
+}
+</script>
+</body>
+</html>
