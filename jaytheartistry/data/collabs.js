@@ -188,6 +188,19 @@ window.COLLABS = [
   "quote": "Struggling with redness?"
  },
  {
+  "id": "healing-bird-2026-11-30",
+  "brand": "Healing Bird",
+  "product": "Revive Damage Repair & Deep Moisture Sprays",
+  "type": "Gifted",
+  "date": "2026-11-30",
+  "link": "https://www.tiktok.com/@jaytheartistry/video/7714203208809254175?is_from_webapp=1&sender_device=pc",
+  "quote": "",
+  "kinds": [
+   "Hair"
+  ],
+  "photos": []
+ },
+ {
   "id": "clio-2026-11-29-3",
   "brand": "CLIO",
   "product": "Gelpresso Eyeliner lip combo",
