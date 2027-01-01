@@ -240,6 +240,19 @@ window.COLLABS = [
   "quote": "CLIO has it simplified with this awesome combo!"
  },
  {
+  "id": "healing-bird-2026-11-28",
+  "brand": "Healing Bird",
+  "product": "Revive Damage Repair & Deep Moisture Sprays",
+  "type": "Gifted",
+  "date": "2026-11-28",
+  "link": "https://www.tiktok.com/@jaytheartistry/video/7713470346942303518?is_from_webapp=1&sender_device=pc",
+  "quote": "",
+  "kinds": [
+   "Hair"
+  ],
+  "photos": []
+ },
+ {
   "id": "clio-2026-11-25",
   "brand": "CLIO",
   "product": "Gelpresso Eyeliner in Deep Brown",
