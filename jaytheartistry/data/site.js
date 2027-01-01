@@ -1,7 +1,7 @@
 window.SITE = {
- "role": "Beauty creator in Los Angeles, est. 2020",
+ "role": "Beauty content creator in Los Angeles, est. 2020",
  "line": "",
- "story": "I’ve always loved makeup, but it became a real passion in grad school. I taught myself the perfect wing, branched out into skincare, and earned the collabs I only dreamed of as a teen playing with my makeup pans. Today I use that skill to make people fall in love with a product, and I’d love for yours to be next.",
+ "story": "I’ve always loved makeup, but I wanted to share my passion with the world! I taught myself the perfect wing, branched out into skincare, and earned the collabs I only dreamed of as a teen playing with my makeup. Today, I use that skill to make people fall in love with a product, and I’d love for yours to be next.",
  "photo": "images/glance.jpg",
  "photoAlt": "Jay glancing sideways in coral eyeshadow and a glossy red lip",
  "focus": {
