@@ -60,11 +60,11 @@ window.BRANDS = {
   "logo": "images/brands/juvia-s-place.png"
  },
  "J.Cat Beauty": {
-  "front": false,
+  "front": true,
   "logo": "images/brands/j-cat-beauty.png"
  },
  "Peripera": {
-  "front": false,
+  "front": true,
   "logo": "images/brands/peripera.png"
  },
  "Nail Reformation": {
@@ -72,23 +72,23 @@ window.BRANDS = {
   "logo": "images/brands/nail-reformation.png"
  },
  "Moira's Cosmetics": {
-  "front": false,
+  "front": true,
   "logo": "images/brands/moira-s-cosmetics.png"
  },
  "Abib": {
-  "front": false,
+  "front": true,
   "logo": "images/brands/abib.png"
  },
  "Biodance": {
-  "front": false,
+  "front": true,
   "logo": "images/brands/biodance.png"
  },
  "AGE20s": {
-  "front": false,
+  "front": true,
   "logo": "images/brands/age20s.png"
  },
  "Prequel": {
-  "front": false,
+  "front": true,
   "logo": "images/brands/prequel.png"
  }
 };
